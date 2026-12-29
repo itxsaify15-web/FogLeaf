@@ -1,0 +1,313 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{url}
+\begin{document}
+\title{FogLeaf: Leaf Disease Classification Under\\Synthetic Fog with EfficientNet-B0}
+\author{\IEEEauthorblockN{Ahmed Saif Ul Islam}
+
+\and
+\IEEEauthorblockN{Hawa Sabir}
+}
+\maketitle
+
+\begin{abstract}
+Does dehazing still help a classifier trained on foggy images? We evaluated two EfficientNet-B0 models on 3,730 PlantVillage photographs at five simulated fog densities. At the highest density, accuracy was 35.98\% for the baseline, 97.77\% after fog-aware training, and 99.17\% with additional restoration. Restoration corrected 61 errors but introduced nine. At all four lower densities, it slightly reduced the fog-trained model's accuracy. The benefit therefore depended on degradation severity. Performance in natural fog remains unknown.
+\end{abstract}
+\begin{IEEEkeywords}
+plant disease classification, EfficientNet-B0, image dehazing, synthetic fog, robustness
+\end{IEEEkeywords}
+
+\section{Introduction}
+\subsection{Problem Statement}
+Fog reduces contrast between leaf tissue and disease symptoms. Restoring contrast can help a classifier recover a missed lesion, but it can also change a correct decision. A high score on clear photographs gives little guidance about when to apply restoration.
+
+\subsection{Objective}
+We ask whether conditional restoration improves classification after a model has already learned from degraded images, and how that benefit changes with simulated fog density.
+
+\subsection{Contribution}
+FogLeaf compares two training policies and two inference policies on identical test views. We trace each change in correctness to its source photograph and repeat the comparison using one representative per known leaf group. This separates the effect of training from the additional effect of restoration at inference.
+
+\section{Literature Review}
+We examine 30 studies through four questions. What does a leaf photograph represent? Which model components should remain fixed? What information can dehazing recover? How should a robustness claim be tested?
+
+\subsection{From Isolated Leaves to Field Photographs}
+Mohanty \emph{et al.} \cite{p1} showed that classifiers trained on PlantVillage could distinguish many crop--disease combinations under controlled conditions, yet performance fell on images collected elsewhere. Sladojevic \emph{et al.} \cite{p2} likewise demonstrated disease recognition from individual leaves. These studies motivate a controlled test in which the underlying leaf remains fixed while image quality changes. Such a test isolates one source of variation but leaves the collection environment unchanged.
+
+Ramcharan \emph{et al.} \cite{p3} studied cassava disease recognition using field photographs and examined the choice between whole leaves and leaflets. Ferentinos \cite{p4} evaluated convolutional models across a broad collection of plant species and conditions. Too \emph{et al.} \cite{p5} compared fine-tuned network families for disease identification. Their differing choices of image unit, crop coverage and architecture complicate direct comparisons between reported accuracies. We therefore compare models on identical files and labels.
+
+Saleem \emph{et al.} \cite{p6} reviewed classification, localization and segmentation approaches to plant disease analysis. Barbedo \cite{p7} identified practical difficulties including complex backgrounds and variable symptoms. A separate study by Barbedo \cite{p8} examined how dataset size and diversity affect deep learning and transfer learning. For FogLeaf, these observations raise a sampling issue. Several views of one symptomatic leaf can increase the image count without providing an equivalent number of independent examples. The group-restricted analysis addresses this issue where identifiers exist.
+
+PlantDoc, introduced by Singh \emph{et al.} \cite{p9}, supplies images with greater scene variation than isolated-leaf collections. Fuentes \emph{et al.} \cite{p10} localized tomato diseases and pests in photographs captured on site. Both expose a challenge that a single-label classifier avoids: determining which object or region to classify. Toda and Okura \cite{p11} used network visualizations to investigate the features associated with disease decisions. Their analysis cautions against assuming that an improvement in accuracy demonstrates better lesion localization. Picon \emph{et al.} \cite{p12} investigated crop disease classification with mobile captures in the wild. Together these studies motivate a distinction between controlled corruption tests and field validation.
+
+\subsection{Architecture and Optimization}
+He \emph{et al.} \cite{p13} used residual connections to ease optimization of deep networks. Sandler \emph{et al.} \cite{p14} developed inverted residual blocks with linear bottlenecks for efficient inference. Howard \emph{et al.} \cite{p15} used hardware-aware search in MobileNetV3, illustrating that computational cost depends on the intended platform. FogLeaf does not benchmark mobile latency. It uses a fixed architecture so that changes in model capacity cannot explain differences between training arms.
+
+Tan and Le \cite{p16} related network depth, width and input resolution through compound scaling. Their EfficientNet-B0 provides the common backbone here. The channel recalibration introduced by Hu \emph{et al.} \cite{p17} is part of its feature extractor. We leave those blocks unchanged because adding attention only to the fog arm would confound the training comparison. Loshchilov and Hutter \cite{p18} separated weight decay from the adaptive gradient update in AdamW. We use the same optimizer and learning rate for both models.
+
+\subsection{Restoring Visibility Before Recognition}
+He \emph{et al.} \cite{p19} estimated transmission from the observation that local patches in many clear scenes contain a low intensity in at least one color channel. Zhu \emph{et al.} \cite{p20} instead used a relationship between brightness, saturation and scene depth. These priors explain a risk for leaf photographs. A naturally bright background or a pale symptom can change a haze cue even when the atmosphere is unchanged. We therefore measure how frequently our rule activates on the original photographs.
+
+Cai \emph{et al.} \cite{p21} trained DehazeNet to estimate transmission from hazy inputs. Li \emph{et al.} \cite{p22} reformulated the scattering model in AOD-Net to produce a restored image directly and examined its use with object detection. The second approach highlights why classification performance deserves a separate evaluation from perceived image quality. Our fixed restoration procedure avoids fitting a second image-to-image network, allowing the same transformation to be tested with either classifier.
+
+The RESIDE benchmark of Li \emph{et al.} \cite{p23} brought together synthetic and real imagery and multiple evaluation criteria. Ancuti \emph{et al.} \cite{p24} acquired paired outdoor scenes with and without physically generated haze for O-HAZE. Their pairs provide a useful contrast to digitally altered inputs. Qin \emph{et al.} \cite{p25} used feature fusion and attention in FFA-Net to handle uneven haze. We simulate spatial variation with a smooth random field, which does not reproduce scene geometry or occlusion.
+
+The closest agricultural precedent is the TDR-Model of Zhang \emph{et al.} \cite{p26}, which combines a modified dark-channel procedure with an improved MobileNetV3 for tomato disease recognition. That pairing motivates a narrower question. If one holds the classifier architecture fixed and trains it on degraded views, how often does a separate restoration step reverse a mistake? We address that question across three crops and report changes in both directions.
+
+\subsection{Testing Robustness Across Conditions}
+Hendrycks and Dietterich \cite{p27} organized corruption tests by type and severity, making failure curves visible beyond a single clean-set score. AugMix \cite{p28} combines stochastic augmentation chains with a consistency objective. Our fog arm uses a simpler mixture with ordinary cross-entropy. Its comparison with the baseline tests the complete mixture rather than the individual contribution of each training transform.
+
+Sakaridis \emph{et al.} \cite{p29} studied synthetic fog for semantic scene understanding and evaluated transfer to real foggy scenes. Hendrycks \emph{et al.} \cite{p30} examined how robustness changes across different distribution shifts. Their findings motivate limiting our claims to the tested corruption family. The highest test density lies beyond the training range, but its images still come from the same simulator.
+
+\section{Methodology}
+\subsection{Architecture and Workflow}
+Figure~\ref{fig:arch} traces a single photograph through the experiment. A fixed preprocessing rule either preserves its pixels or estimates transmission and enhances local contrast. In the direct branch the classifier always receives the unmodified test view. The same two sets of weights are reused across the branches.
+
+\begin{figure}[b]
+\centering
+\setlength{\fboxsep}{4pt}
+\small
+\fbox{\parbox{.89\columnwidth}{\centering \textbf{Source photograph}\\RGB, $224\times224$ pixels}}\\
+$\downarrow$\\
+\fbox{\parbox{.89\columnwidth}{\centering \textbf{Shared test view}\\Source or seeded synthetic fog at density $d$}}\\
+$\swarrow$\hspace{.39\columnwidth}$\searrow$\\
+\fbox{\parbox[c][32pt][c]{.36\columnwidth}{\centering \textbf{Direct}\\Retain the view}}\hfill
+\fbox{\parbox[c][32pt][c]{.50\columnwidth}{\centering \textbf{Conditional}\\Restore if $S\geq0.32$\\Otherwise retain the view}}\\
+$\searrow$\hspace{.39\columnwidth}$\swarrow$\\
+\fbox{\parbox{.89\columnwidth}{\centering \textbf{Evaluate each view twice}\\Normalize RGB $\rightarrow$ EfficientNet-B0\\Baseline weights or fog-trained weights}}\\
+$\downarrow$\\
+\fbox{\parbox{.89\columnwidth}{\centering Global pooling $\rightarrow$ dropout $\rightarrow$ 12 logits\\Pair top-1 decisions by source path}}
+\caption{Evaluation workflow. Each density gives four predictions per photograph. The branches are compared separately and never averaged.}
+\label{fig:arch}
+\end{figure}
+
+Both classifiers use the torchvision EfficientNet-B0 implementation \cite{p16}. A convolutional stem feeds mobile inverted bottleneck stages with channel recalibration, followed by a final convolution and global average pooling. The classifier applies dropout and maps 1,280 features to 12 logits. Softmax scores rank labels in the photo demo. Evaluation uses the index of the largest logit. We replaced the original ImageNet classifier and updated the full network independently in each arm.
+
+The initial demonstration drew on the PlantVillage implementation by Faiza-338 \cite{repo}. Neither the upstream PlantVillage checkpoint nor the pilot head initialized the reported runs.
+\subsection{Image Selection and Split Audit}
+We used the color split files and leaf map from the PlantVillage release \cite{data}. The 12 selected crop--condition labels matched the pilot classifier. The source files contained 19,555 eligible paths. We excluded 145 previously used filenames and other photographs associated with their known leaf identifiers, removing 552 paths in total. We kept the remaining source test assignments fixed. Within each class and mapping status, we randomly assigned approximately 15\% of the remaining training groups to validation with seed 42. An unmapped photograph received its own identifier.
+
+We applied orientation correction, converted images to RGB and resized them to $224\times224$ pixels. We computed SHA-256 digests of the resulting pixel arrays. When a digest occurred in more than one partition, we removed the associated groups. This removed 16 additional images, leaving 18,987 (Table~\ref{tab:data}). Exact matching cannot detect every near duplicate or identify unrecorded views of the same plant.
+
+\begin{table}[t]
+\caption{Audited image counts by crop and condition}
+\label{tab:data}
+\centering
+\begin{tabular}{lrrr}\hline
+Class & Train & Validation & Test\\\hline
+Bell pepper, bacterial spot &681&101&139\\
+Bell pepper, healthy &927&165&283\\
+Potato, early blight &680&120&156\\
+Potato, late blight &636&112&204\\
+Tomato, bacterial spot &1415&248&416\\
+Tomato, early blight &633&112&203\\
+Tomato, late blight &1281&223&370\\
+Tomato, leaf mold &636&112&160\\
+Tomato, Septoria leaf spot &1198&212&325\\
+Tomato, yellow leaf curl virus &3603&636&1094\\
+Tomato, mosaic virus &252&45&64\\
+Tomato, healthy &1046&183&316\\\hline
+Total &12,988&2269&3730\\\hline
+\end{tabular}
+\end{table}
+
+Of the 3,730 test images, 2,680 had usable leaf identifiers. We selected the first path in sorted order for each mapped group to obtain 620 images covering 11 classes. Tomato mosaic virus had no usable group identifiers. We report this subset separately because the omitted images change the class distribution.
+
+\subsection{Synthetic Fog}
+For each image $J$ in eight-bit RGB space, we sampled a $5\times5$ grid of independent uniform values in $[0.75,1.25]$ and upsampled it by bicubic interpolation to obtain a spatial field $Z$. For density $d$, transmission $t$ and corrupted pixel $I$ were
+\begin{equation}
+ t(x)=(1-d)^{Z(x)},\quad I(x)=t(x)J(x)+(1-t(x))A,
+\end{equation}
+where a single neutral airlight intensity $A$ was drawn uniformly from $[225,255]$ for all three channels. The implementation rounded the result to eight bits. The spatial field is a simulation device rather than a measured depth map.
+
+At test time, $d$ took values 0, 0.2, 0.4, 0.6 and 0.8. At zero we returned the source image unchanged. The first eight hexadecimal digits of its resized pixel digest seeded a random generator for each nonzero setting. Thus the same photograph retained its spatial pattern and airlight across densities, and all configurations received identical degraded inputs.
+
+\subsection{Conditional Restoration}
+Let $X=I/255$, and let $D(X)$ be the minimum over color channels followed by a $15\times15$ minimum filter. We computed a score from the median of this dark channel and the standard deviation $\sigma$ of normalized grayscale intensities.
+\begin{equation}
+ S=0.8\,\mathrm{median}(D(X))+0.2\max(0,1-\sigma/0.18).
+\end{equation}
+The algorithm retained $X$ when $S<0.32$. The threshold and weights were fixed heuristics. The score is not a calibrated estimate of meteorological visibility.
+
+Otherwise, we selected pixels at or above the 99.5th percentile of $D(X)$. For each channel, the estimated airlight $\hat A$ was the 90th percentile of those pixels, floored at 0.72. With Gaussian smoothing $G_5$ of standard deviation five pixels, we computed
+\begin{equation}
+ \hat t=\max\{0.28,G_5[1-0.92D(X/\hat A)]\}.
+\end{equation}
+We clipped $(X-\hat A)/\hat t+\hat A$ to $[0,1]$ and converted it to eight-bit RGB. Contrast-limited adaptive histogram equalization (CLAHE) \cite{clahe} operated on the lightness channel in CIELAB space using an $8\times8$ tile grid and a clip limit of 1.6. The final input blended 60\% of the recovered RGB image with 40\% of the contrast-enhanced image.
+
+\subsection{Experimental Setup and Evaluation}
+Each model started from the same torchvision EfficientNet-B0 ImageNet-1K V1 initialization. We replaced the final linear layer with 12 outputs, seeded both runs with 42 and updated all layers. Both arms used horizontal flips with probability 0.5 and the same per-epoch shuffle order. The baseline used no additional degradation. The fog arm drew uniformly from the list $(0,0,0.2,0.4,0.6,0.7)$ and invoked the conditional restoration routine with probability 0.4. Calling the routine did not guarantee a pixel change. This training contrast measures the combined augmentation policy.
+
+We normalized RGB inputs with the ImageNet channel means and standard deviations. Each run used cross-entropy, AdamW \cite{p18}, a learning rate of $10^{-4}$, batches of 32 and eight epochs on a Tesla T4. The saved environment recorded PyTorch 2.14.1 and torchvision 0.29.1. We selected checkpoints by the highest macro-F1 on unaltered validation images. No simulated test score entered checkpoint selection.
+
+For each model we evaluated direct input and conditional restoration (R). We report top-1 accuracy and the unweighted mean of class F1 scores over classes present in the ground truth. The 74,600 decisions represent 20 evaluations of the same 3,730 photographs. We paired outcomes by source path within each model and density. A correction changes an incorrect prediction to a correct one. An introduced error reverses that transition.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{training.pdf}
+\caption{Training loss and source validation macro-F1 from the two eight-epoch logs. Rings mark the selected checkpoints.}
+\label{fig:train}
+\end{figure}
+
+\subsection{Evaluation Algorithm}
+For a test photograph $J$ and each density $d$, the paired evaluation proceeds as follows.
+\begin{enumerate}
+\item Generate a single view $I$ using (1), or use $J$ directly for $d=0$. Retain its source path and true class.
+\item Compute $S$ from (2). Set $R(I)=I$ below the threshold. Otherwise, estimate transmission with (3), recover RGB values and apply the contrast blend.
+\item Normalize both views. For each of the two selected models, record the top-scoring label for $I$ and $R(I)$ along with the score, true label and source path.
+\item Within each model and density, count corrections and introduced errors. Repeat the aggregation on the mapped leaf representatives.
+\end{enumerate}
+For class $c$, let $TP_c$, $FP_c$ and $FN_c$ denote true positives, false positives and false negatives. We give each represented class equal weight, even when its test count is small:
+\begin{equation}
+ F_{\mathrm{macro}}=\frac{1}{|C|}\sum_{c\in C}
+ \frac{2TP_c}{2TP_c+FP_c+FN_c}.
+\end{equation}
+Here $C$ contains 12 labels for the image-level results and 11 for the restricted analysis.
+\section{Results and Discussion}
+\subsection{Checkpoint Selection}
+The baseline reached its highest validation macro-F1 of 99.02\% at epoch 5. The fog-trained model peaked at 98.79\% at epoch 6 (Fig.~\ref{fig:train}). The baseline therefore had a small advantage on the selection metric. Summing the recorded epoch durations gave 653.8~s for baseline training and validation and 1014.2~s for the fog arm. These durations exclude dataset preparation and final testing.
+
+\begin{table}[t]
+\caption{Test accuracy and macro-F1 (\%) on 3,730 images per density. R denotes conditional restoration at inference.}
+\label{tab:main}
+\centering
+\begin{tabular}{lrrrrr}\hline
+Density &0&0.2&0.4&0.6&0.8\\\hline
+\multicolumn{6}{c}{Top-1 accuracy}\\
+Baseline&99.57&98.63&94.93&77.83&35.98\\
+Baseline + R&98.58&94.80&94.93&97.24&96.70\\
+Fog-trained&\textbf{99.62}&\textbf{99.57}&\textbf{99.49}&\textbf{99.33}&97.77\\
+Fog-trained + R&99.57&99.36&99.12&99.17&\textbf{99.17}\\\hline
+\multicolumn{6}{c}{Macro-F1}\\
+Baseline&99.51&98.22&93.39&71.20&16.79\\
+Baseline + R&98.23&93.61&93.79&96.51&95.86\\
+Fog-trained&\textbf{99.56}&\textbf{99.52}&\textbf{99.43}&\textbf{99.21}&97.31\\
+Fog-trained + R&99.48&99.25&98.93&98.95&\textbf{99.01}\\\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=.98\columnwidth]{errors.pdf}
+\caption{Incorrect classifications out of 3,730 at each density. The logarithmic axis shows differences among the low-error configurations as well as the baseline failure at high density.}
+\label{fig:errors}
+\end{figure}
+
+\subsection{Effect of Fog Training}
+Table~\ref{tab:main} shows that the baseline retained high accuracy at low density but deteriorated rapidly above 0.4. At 0.8, it correctly classified 1,342 images. It predicted tomato yellow leaf curl virus for 1,942 photographs and tomato late blight for 1,185. Together these two labels accounted for 83.83\% of predictions although only 1,464 test photographs belonged to them. The resulting macro-F1 of 16.79\% exposes a loss of class coverage that accuracy alone understates.
+
+At the same density, the fog-trained model correctly classified 3,647 images without inference-time restoration. This corresponds to 2,305 more correct decisions than the untreated baseline. The fog-trained model also achieved the highest accuracy at each lower density without inference-time restoration. Its errors increased from 14 on source images to 83 at density 0.8 (Fig.~\ref{fig:errors}).
+
+\subsection{When Restoration Helps}
+The restoration rule triggered on 566 source photographs (15.17\%), 2,025 at density 0.2, and all but one at 0.4. It processed every input at 0.6 and 0.8. A trigger on an original photograph cannot be called a confirmed false positive because the source collection has no per-image weather annotations.
+
+\begin{table}[t]
+\caption{Paired changes after enabling restoration. Each pair of columns counts corrections and newly introduced errors.}
+\label{tab:pairs}
+\centering
+\begin{tabular}{crrrr}\hline
+&\multicolumn{2}{c}{Baseline}&\multicolumn{2}{c}{Fog-trained}\\
+Density&Corrected&Introduced&Corrected&Introduced\\\hline
+0&0&37&1&3\\
+0.2&15&158&3&11\\
+0.4&138&138&6&20\\
+0.6&753&29&10&16\\
+0.8&2272&7&61&9\\\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pairs} shows why aggregate accuracy alone can obscure a change in behavior. At 0.4, the baseline achieved exactly 94.93\% with either input policy. Yet restoration repaired 138 errors and spoiled 138 correct decisions. At 0.2 it introduced more than ten errors for every one it corrected. At 0.6 the direction reversed, with 753 corrections and 29 newly introduced errors.
+
+For the fog-trained model, restoration reduced the number of errors at density 0.8 from 83 to 31. The 52 net corrections correspond to a 1.39 percentage-point gain computed from unrounded counts. Of the remaining 31 errors, 12 involved potato late blight and eight involved tomato early blight. For potato late blight, 192 of 204 examples were correctly classified (94.12\% recall). Overall accuracy therefore obscures some class-specific weaknesses even for the highest-scoring configuration.
+
+\subsection{Restricted Leaf-Group Analysis}
+At density 0.8, the baseline correctly classified 183 of the 620 mapped representatives (29.52\%). Restoration raised this count to 596 (96.13\%). The fog-trained model classified 603 correctly (97.26\%) without restoration and 614 (99.03\%) with it. Both fog-trained configurations classified 616 representatives correctly on the source photographs. These comparisons preserve the main high-density result after reducing repeated views. They do not constitute a second independent test set.
+
+\begin{table}[t]
+\caption{Per-class recall (\%) at density 0.8. B and F denote baseline and fog-trained models. R denotes restoration.}
+\label{tab:class}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}\hline
+Class & B & B + R & F & F + R\\\hline
+Pepper, bacterial spot &6.47&94.96&95.68&97.84\\
+Pepper, healthy &42.76&99.65&99.65&99.65\\
+Potato, early blight &3.85&100.00&99.36&100.00\\
+Potato, late blight &0.00&86.76&91.67&94.12\\
+Tomato, bacterial spot &0.00&95.67&98.32&99.52\\
+Tomato, early blight &0.49&87.68&85.22&96.06\\
+Tomato, late blight &65.14&100.00&96.22&99.73\\
+Tomato, leaf mold &2.50&95.00&99.38&100.00\\
+Tomato, Septoria spot &6.77&91.38&98.77&98.77\\
+Tomato, yellow leaf curl &82.45&99.36&99.91&100.00\\
+Tomato, mosaic virus &6.25&96.88&100.00&100.00\\
+Tomato, healthy &10.13&100.00&99.68&100.00\\\hline
+\end{tabular}
+\end{table}
+
+
+\subsection{Which Classes Benefit?}
+At density 0.8, the untreated baseline missed every potato late blight and tomato bacterial spot example (Table~\ref{tab:class}). In contrast, the fog-trained model recognized 91.67\% and 98.32\% of these classes before restoration. Its largest recall gain from restoration occurred for tomato early blight. Correct decisions rose from 173 to 195 out of 203. This single class contributed 22 of the 52 net corrections across the test set.
+
+The number of examples matters when interpreting perfect recall. For tomato mosaic virus, both fog-trained configurations recognized all 64 examples at the highest density. This observation covers a small class with no mapped leaf identities, so the number of distinct leaves behind those 64 photographs is unknown.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.98\columnwidth]{transitions.pdf}
+\caption{Changes in correctness after restoration for the fog-trained classifier. Bars to the left count newly introduced errors and bars to the right count corrected errors.}
+\label{fig:pairs}
+\end{figure}
+
+\subsection{Dependence on the Mix of Conditions}
+The paired results in Fig.~\ref{fig:pairs} make the choice of input policy sensitive to the prevalence of severe degradation. To illustrate this, consider an evaluation that assigns probability $p$ to density 0.8 and divides $1-p$ equally among the other four settings. The net changes below 0.8 were $-2$, $-8$, $-14$ and $-6$ correct classifications per 3,730 photographs. Their average was $-7.5$. At 0.8 the net change was $+52$. Under this illustrative weighting, the expected change in accuracy from adding restoration to the fog-trained model is
+\begin{equation}
+ \Delta(p)=[52p-7.5(1-p)]/3730.
+\end{equation}
+The sign changes at $p=7.5/59.5$, or about 12.6\%. This calculation describes a sensitivity of the recorded test results to weighting. It gives neither the prevalence of natural fog nor a threshold for real-world operation. It also assumes equal costs for errors across classes.
+
+\subsection{Limits of the Comparison}
+Most of the high-density improvement over the baseline was already present before adding restoration at inference. Training with degraded and partially restored inputs may have reduced sensitivity to contrast loss. The experiment cannot distinguish the contributions of those two types of training views because they were introduced together. Similarly, the restoration comparison measures the joint effect of the transmission estimate, CLAHE and blending.
+
+The gate activates almost universally from density 0.4 onward, yet the fog-trained classifier benefited in aggregate only at 0.8. A score that detects a bright veil need not predict when restoration will help classification. A follow-up experiment could compare thresholds on a separate degraded validation set, using net corrections as the selection criterion. The current test set should remain excluded from that tuning process.
+
+Three limitations constrain interpretation. First, the artificial fog field varies smoothly but has no measured relationship to scene depth. Although 0.8 exceeds the training maximum of 0.7, the underlying generator is shared. Generalization to another simulator, real atmospheric fog or greenhouse condensation remains unknown. Second, source acquisition conditions, missing leaf identifiers and the absence of a healthy potato class limit field use. An unsupported leaf still receives one of the 12 labels. Third, we trained one model per policy with one seed. The results describe these checkpoints and provide no estimate of variation across independent training runs.
+
+\subsection{Reproducibility}
+The accompanying project repository contains run \texttt{6016fdecd149}, the split and pixel-audit manifests, training histories, checkpoints and per-image predictions. We checked the downloaded files against their Drive hashes and recomputed accuracy and macro-F1 for all 40 aggregate rows. The graphs use the recorded epoch logs and test counts. The optional natural-fog evaluation produced no measurements.
+\section{Conclusion}
+On the 12-class PlantVillage subset, exposing EfficientNet-B0 to synthetic degradation during training substantially reduced classification errors under the same corruption family. Inference-time restoration added a measurable gain at the highest tested density, where it corrected 61 mistakes and introduced nine. At lower densities, the fog-trained model performed best on direct inputs. A field study with independently documented weather, disease labels and plant identities is needed before applying this result to natural fog.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{p1} S. P. Mohanty, D. P. Hughes, and M. Salath\'e, ``Using Deep Learning for Image-Based Plant Disease Detection,'' \emph{Front. Plant Sci.}, vol. 7, Art. no. 1419, 2016, doi: 10.3389/fpls.2016.01419.
+\bibitem{p2} S. Sladojevic, M. Arsenovic, A. Anderla, D. Culibrk, and D. Stefanovic, ``Deep Neural Networks Based Recognition of Plant Diseases by Leaf Image Classification,'' \emph{Comput. Intell. Neurosci.}, vol. 2016, Art. no. 3289801, 2016, doi: 10.1155/2016/3289801.
+\bibitem{p3} A. Ramcharan, K. Baranowski, P. McCloskey, B. Ahmed, J. Legg, and D. P. Hughes, ``Deep Learning for Image-Based Cassava Disease Detection,'' \emph{Front. Plant Sci.}, vol. 8, Art. no. 1852, 2017, doi: 10.3389/fpls.2017.01852.
+\bibitem{p4} K. P. Ferentinos, ``Deep learning models for plant disease detection and diagnosis,'' \emph{Comput. Electron. Agric.}, vol. 145, pp. 311--318, 2018, doi: 10.1016/j.compag.2018.01.009.
+\bibitem{p5} E. C. Too, L. Yujian, S. Njuki, and L. Yingchun, ``A comparative study of fine-tuning deep learning models for plant disease identification,'' \emph{Comput. Electron. Agric.}, vol. 161, pp. 272--279, 2019, doi: 10.1016/j.compag.2018.03.032.
+\bibitem{p6} M. H. Saleem, J. Potgieter, and K. M. Arif, ``Plant Disease Detection and Classification by Deep Learning,'' \emph{Plants}, vol. 8, no. 11, Art. no. 468, 2019, doi: 10.3390/plants8110468.
+\bibitem{p7} J. G. A. Barbedo, ``Factors influencing the use of deep learning for plant disease recognition,'' \emph{Biosyst. Eng.}, vol. 172, pp. 84--91, 2018, doi: 10.1016/j.biosystemseng.2018.05.013.
+\bibitem{p8} J. G. A. Barbedo, ``Impact of dataset size and variety on the effectiveness of deep learning and transfer learning for plant disease classification,'' \emph{Comput. Electron. Agric.}, vol. 153, pp. 46--53, 2018, doi: 10.1016/j.compag.2018.08.013.
+\bibitem{p9} D. Singh, N. Jain, P. Jain, P. Kayal, S. Kumawat, and N. Batra, ``PlantDoc: A Dataset for Visual Plant Disease Detection,'' in \emph{Proc. 7th ACM IKDD CoDS and 25th COMAD}, pp. 249--253, 2020, doi: 10.1145/3371158.3371196.
+\bibitem{p10} A. Fuentes, S. Yoon, S. Kim, and D. Park, ``A Robust Deep-Learning-Based Detector for Real-Time Tomato Plant Diseases and Pests Recognition,'' \emph{Sensors}, vol. 17, no. 9, Art. no. 2022, 2017, doi: 10.3390/s17092022.
+\bibitem{p11} Y. Toda and F. Okura, ``How Convolutional Neural Networks Diagnose Plant Disease,'' \emph{Plant Phenomics}, vol. 2019, Art. no. 9237136, 2019, doi: 10.34133/2019/9237136.
+\bibitem{p12} A. Picon, A. Alvarez-Gila, M. Seitz, A. Ortiz-Barredo, J. Echazarra, and A. Johannes, ``Deep convolutional neural networks for mobile capture device-based crop disease classification in the wild,'' \emph{Comput. Electron. Agric.}, vol. 161, pp. 280--290, 2019, doi: 10.1016/j.compag.2018.04.002.
+\bibitem{p13} K. He, X. Zhang, S. Ren, and J. Sun, ``Deep Residual Learning for Image Recognition,'' in \emph{Proc. IEEE CVPR}, pp. 770--778, 2016, doi: 10.1109/cvpr.2016.90.
+\bibitem{p14} M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L. Chen, ``MobileNetV2: Inverted Residuals and Linear Bottlenecks,'' in \emph{Proc. IEEE/CVF CVPR}, pp. 4510--4520, 2018, doi: 10.1109/cvpr.2018.00474.
+\bibitem{p15} A. Howard \emph{et al.}, ``Searching for MobileNetV3,'' in \emph{Proc. IEEE/CVF ICCV}, pp. 1314--1324, 2019, doi: 10.1109/iccv.2019.00140.
+\bibitem{p16} M. Tan and Q. V. Le, ``EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks,'' in \emph{Proc. 36th ICML, vol. 97, pp. 6105--6114}, 2019. [Online]. Available: \url{https://proceedings.mlr.press/v97/tan19a.html}
+\bibitem{p17} J. Hu, L. Shen, and G. Sun, ``Squeeze-and-Excitation Networks,'' in \emph{Proc. IEEE/CVF CVPR}, pp. 7132--7141, 2018, doi: 10.1109/cvpr.2018.00745.
+\bibitem{p18} I. Loshchilov and F. Hutter, ``Decoupled Weight Decay Regularization,'' in \emph{Proc. ICLR}, 2019. [Online]. Available: \url{https://openreview.net/forum?id=Bkg6RiCqY7}
+\bibitem{p19} K. He, J. Sun, and X. Tang, ``Single Image Haze Removal Using Dark Channel Prior,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 33, no. 12, pp. 2341--2353, 2011, doi: 10.1109/tpami.2010.168.
+\bibitem{p20} Q. Zhu, J. Mai, and L. Shao, ``A Fast Single Image Haze Removal Algorithm Using Color Attenuation Prior,'' \emph{IEEE Trans. Image Process.}, vol. 24, no. 11, pp. 3522--3533, 2015, doi: 10.1109/tip.2015.2446191.
+\bibitem{p21} B. Cai, X. Xu, K. Jia, C. Qing, and D. Tao, ``DehazeNet: An End-to-End System for Single Image Haze Removal,'' \emph{IEEE Trans. Image Process.}, vol. 25, no. 11, pp. 5187--5198, 2016, doi: 10.1109/tip.2016.2598681.
+\bibitem{p22} B. Li, X. Peng, Z. Wang, J. Xu, and D. Feng, ``AOD-Net: All-in-One Dehazing Network,'' in \emph{Proc. IEEE ICCV}, pp. 4780--4788, 2017, doi: 10.1109/iccv.2017.511.
+\bibitem{p23} B. Li \emph{et al.}, ``Benchmarking Single-Image Dehazing and Beyond,'' \emph{IEEE Trans. Image Process.}, vol. 28, no. 1, pp. 492--505, 2019, doi: 10.1109/tip.2018.2867951.
+\bibitem{p24} C. O. Ancuti, C. Ancuti, R. Timofte, and C. De Vleeschouwer, ``O-HAZE: A Dehazing Benchmark with Real Hazy and Haze-Free Outdoor Images,'' in \emph{Proc. IEEE/CVF CVPR Workshops}, 2018, doi: 10.1109/cvprw.2018.00119.
+\bibitem{p25} X. Qin, Z. Wang, Y. Bai, X. Xie, and H. Jia, ``FFA-Net: Feature Fusion Attention Network for Single Image Dehazing,'' in \emph{Proc. AAAI Conf. Artif. Intell.}, vol. 34, no. 7, pp. 11908--11915, 2020, doi: 10.1609/aaai.v34i07.6865.
+\bibitem{p26} Z. Zhang, T. Liu, J. Gao, M. Yang, W. Luo, and F. Lin, ``TDR-Model: Tomato Disease Recognition Based on Image Dehazing and Improved MobileNetV3 Model,'' \emph{IEEE Access}, vol. 13, pp. 852--865, 2025, doi: 10.1109/access.2024.3522101.
+\bibitem{p27} D. Hendrycks and T. Dietterich, ``Benchmarking Neural Network Robustness to Common Corruptions and Perturbations,'' in \emph{Proc. ICLR}, 2019. [Online]. Available: \url{https://openreview.net/forum?id=HJz6tiCqYm}
+\bibitem{p28} D. Hendrycks, N. Mu, E. D. Cubuk, B. Zoph, J. Gilmer, and B. Lakshminarayanan, ``AugMix: A Simple Data Processing Method to Improve Robustness and Uncertainty,'' in \emph{Proc. ICLR}, 2020. [Online]. Available: \url{https://openreview.net/forum?id=S1gmrxHFvB}
+\bibitem{p29} C. Sakaridis, D. Dai, and L. Van Gool, ``Semantic Foggy Scene Understanding with Synthetic Data,'' \emph{Int. J. Comput. Vis.}, vol. 126, no. 9, pp. 973--992, 2018, doi: 10.1007/s11263-018-1072-8.
+\bibitem{p30} D. Hendrycks \emph{et al.}, ``The Many Faces of Robustness: A Critical Analysis of Out-of-Distribution Generalization,'' in \emph{Proc. IEEE/CVF ICCV}, pp. 8320--8329, 2021, doi: 10.1109/iccv48922.2021.00823.
+\bibitem{repo} Faiza-338, ``EfficientNetB0-based crop disease detection and severity estimation,'' GitHub, commit 9a2a53b. [Online]. Available: {\scriptsize\url{https://github.com/Faiza-338/EfficientNetB0-Based-Crop-Disease-Detection-and-Severity-Estimation}}
+\bibitem{data} S. P. Mohanty, ``PlantVillage,'' Hugging Face Datasets, revision 9e975998. [Online]. Available: \url{https://huggingface.co/datasets/mohanty/PlantVillage}
+\bibitem{clahe} K. Zuiderveld, ``Contrast limited adaptive histogram equalization,'' in \emph{Graphics Gems IV}, P. S. Heckbert, Ed. San Diego, CA, USA: Academic Press, 1994, pp. 474--485.
+\end{thebibliography}
+\end{document}

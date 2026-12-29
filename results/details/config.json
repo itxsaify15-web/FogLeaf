@@ -1,0 +1,30 @@
+{
+  "seed": 42,
+  "epochs": 8,
+  "batch": 32,
+  "lr": 0.0001,
+  "revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+  "manifest": "382dafa43fd973f4dfb1332f7954c3d458aa24ae4484fa0d1d5cea40aecde00d",
+  "labels": [
+    "Pepper,_bell___Bacterial_spot",
+    "Pepper,_bell___healthy",
+    "Potato___Early_blight",
+    "Potato___Late_blight",
+    "Tomato___Bacterial_spot",
+    "Tomato___Early_blight",
+    "Tomato___Late_blight",
+    "Tomato___Leaf_Mold",
+    "Tomato___Septoria_leaf_spot",
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+    "Tomato___Tomato_mosaic_virus",
+    "Tomato___healthy"
+  ],
+  "torch": "2.14.1+cu130",
+  "torchvision": "0.29.1+cu130",
+  "opencv": "4.14.0",
+  "numpy": "2.4.6",
+  "gpu": "Tesla T4",
+  "threshold": 0.32,
+  "protocol": "v1",
+  "weights": "IMAGENET1K_V1"
+}

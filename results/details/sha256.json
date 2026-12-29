@@ -1,0 +1,22 @@
+{
+  "demo/fog_best.pt": "4f2038af2ba501d5b0860fff2acf2996030cec9a04efbdd08eb87d741c1d5da4",
+  "results/details/baseline_best.pt": "3d23d420747d7ab55e1db84410d07272c16e9d4067b99f1e07b3802eae8575a2",
+  "results/details/baseline_history.csv": "66237f0df32249a58205d8f1e85806913a8ef2f67b95edd2235cdcbb200aa2ae",
+  "results/details/config.json": "f8a24ebdcb8cfddb620109ad643b0ff5ec76aa25e1c90e0a966655da815d8b85",
+  "results/details/controlled/predictions_0.2_False.csv": "e5ba583962e3961128b88794cb44b85c94ad54e359fa872f6a9d5d0af617711e",
+  "results/details/controlled/predictions_0.2_True.csv": "ea43a05f9cd0e3157b594e1e0619b04e3bc65f0cad02c34f070fc2ce529b4061",
+  "results/details/controlled/predictions_0.4_False.csv": "4d2a1e777342233afae3b9ebfe3114fc0698fbf31176753778ded97b42c3fe91",
+  "results/details/controlled/predictions_0.4_True.csv": "4ef9867030617a004571e376e597ed0177155c3603b09a8e6bd56b36fd22b021",
+  "results/details/controlled/predictions_0.6_False.csv": "c57a8608fd4bea9835a5c4908ea149cb8233befca7a2044396a7fa2b8e6b7178",
+  "results/details/controlled/predictions_0.6_True.csv": "5ea7b034ffe9c22ffd93d5dbca8eff3b84b142dd557a6ab0575c8ac2475d275d",
+  "results/details/controlled/predictions_0.8_False.csv": "92476c67156ec8cfe31444c60d115c7b1b924b47f07c60cf240a4532d7af0e28",
+  "results/details/controlled/predictions_0.8_True.csv": "976366aa72a2117871f259a03be8b7ebf16e92f9d081b398269da7546470220d",
+  "results/details/controlled/predictions_0_False.csv": "c987eb559dfa65c241e6459fe7525238a9cf1f1b8e90895d90d08fdf73b1090c",
+  "results/details/controlled/predictions_0_True.csv": "8665b31910c01e5d4900a04f2d350a2aadb09769df92b2d9192f199478453bb9",
+  "results/details/fog_history.csv": "0f9ce7acdf4c8d6f73e3c843a4dd22798ede699e03418ef9655d866eeb7a05bc",
+  "results/details/labels.json": "5def722d699042ac52b80411d57e09d1cb22aa0d182738df150f0cb33b121259",
+  "results/details/split.csv": "517b5a14c849306d0e0ee7fa25d4d58c2fababd72a275c209748b179dd148584",
+  "results/details/verified.csv": "382dafa43fd973f4dfb1332f7954c3d458aa24ae4484fa0d1d5cea40aecde00d",
+  "results/measured_results.png": "089c7e9896ed8abf024f62818f81a26c7e2b346fb9384f6492d53ffb22f95db1",
+  "results/summary.csv": "d68187124b7a6c87d2b9264246226e3d8103f5dd5e62dba8c187d7408c68c24c"
+}
