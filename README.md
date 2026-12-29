@@ -1,24 +1,39 @@
-# FogLeaf
+<h1 align="center">FogLeaf</h1>
+<p align="center"><strong>Leaf disease classification under simulated fog</strong><br>
+Ahmed Saif Ul Islam · Hawa Sabir</p>
 
-**Ahmed Saif Ul Islam and Hawa Sabir**
+<p align="center">
+<a href="https://colab.research.google.com/github/itxsaify15-web/FogLeaf/blob/main/demo/Predict.ipynb"><img height="30" src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the prediction demo in Colab"></a>
+</p>
+<p align="center"><a href="paper/FogLeaf.pdf">Research paper</a> · <a href="results/summary.csv">Measured results</a> · <a href="FogLeaf.ipynb">Training notebook</a> · <a href="results/details/labels.json">12 supported labels</a></p>
 
-FogLeaf classifies tomato, bell pepper and potato leaves across 12 crop and disease labels. It tests when image restoration helps an EfficientNet-B0 classifier handle simulated fog.
+FogLeaf uses EfficientNet-B0 to classify tomato, bell pepper and potato leaves. It estimates fog in each photo and decides whether to restore the image before classification.
 
-[Research paper](paper/FogLeaf.pdf) · [Colab notebook](FogLeaf.ipynb) · [Results](results/summary.csv) · [Supported labels](results/details/labels.json)
+**At the highest simulated fog density**, the fog-trained model classified **3,699 of 3,730** test images correctly with restoration enabled (99.17% accuracy, 0.9901 macro-F1). At lower densities, the same model performed slightly better with restoration disabled.
 
-## Try a leaf photo
+## Try the demo
 
-[![Open prediction demo in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/itxsaify15-web/FogLeaf/blob/main/demo/Predict.ipynb)
+1. Click **Open in Colab** above and sign in to Google if prompted.
+2. Select **Runtime → Run all**. The notebook downloads and verifies the 16.4 MB model from GitHub. A CPU runtime is enough.
+3. Click **Choose Files** and upload a JPG or PNG. You can select both [clear.jpg](demo/clear.jpg) and [foggy.png](demo/foggy.png) together. No Drive access or model upload is required.
 
-1. Click **Open in Colab** and sign in to Google if Colab asks.
-2. Choose **Runtime → Run all**. The demo downloads and verifies the 16.4 MB model from GitHub. It does not request Drive access.
-3. Upload a JPG or PNG. Try the [clear](demo/clear.jpg) and [simulated fog](demo/foggy.png) examples. Rerun the last cell for another photo.
+### One leaf, two predictions
 
-The demo runs on CPU. It compares the original and processed images, reports a fog score and ranks the top three matches. The model always picks from its 12 labels, even for unsupported photos. Potato labels cover only early and late blight.
+These screenshots show the live Colab output. Each pair shows the uploaded photo on the left and the classifier input on the right.
 
-## What the experiment found
+| Clear photo · Original retained | Simulated fog · Restoration applied |
+|:---:|:---:|
+| ![Clear tomato leaf and unchanged model input](results/clear-prediction.png) | ![Foggy tomato leaf and restored model input](results/fog-prediction.png) |
+| **Tomato early blight · 99.98%** | **Tomato early blight · 98.92%** |
+| Fog score 0.035 | Fog score 0.363 |
 
-Accuracy on the same 3,730 test photos at five synthetic densities, in percent. R denotes conditional dark-channel restoration and local contrast enhancement.
+The foggy example is an AI edit of the clear photo. The percentages are model scores for these two inputs. The classifier always ranks its 12 labels, even for unrelated photos. For potato, it supports only early and late blight.
+
+## Benchmark results
+
+We evaluated both models on the same **3,730 PlantVillage images** at each density. Zero denotes the original photos. **+ R** enables conditional dark-channel restoration and local contrast enhancement. All table values are accuracy percentages. Bold marks the best result in each row.
+
+![Accuracy across fog densities and error counts at density 0.8](results/robustness.png)
 
 | Density | Baseline | Baseline + R | Fog-trained | Fog-trained + R |
 |---:|---:|---:|---:|---:|
@@ -28,9 +43,18 @@ Accuracy on the same 3,730 test photos at five synthetic densities, in percent. 
 | 0.6 | 77.83 | 97.24 | **99.33** | 99.17 |
 | 0.8 | 35.98 | 96.70 | 97.77 | **99.17** |
 
-At density 0.8, restoration corrected 61 errors and introduced nine for the fog-trained model. At lower densities that model scored slightly higher without restoration. The experiment uses one training seed and a shared fog simulator. Natural fog performance is unknown. The restricted analysis covers 620 mapped leaf groups and 11 classes because some leaf IDs are unavailable.
+**What changed at density 0.8?** The fog-trained model made 83 errors before restoration and 31 afterward. Restoration [corrected 61 predictions and introduced nine errors](results/details/paired.csv). At density 0.4, it corrected six and introduced 20, which explains the drop in accuracy.
+
+**Scope.** Training and evaluation used one seed and a shared fog simulator. Performance in natural fog remains unverified. A separate analysis using one image per mapped leaf group covers 620 groups and 11 classes because some leaf IDs are unavailable.
+
+<details>
+<summary><strong>Training curves and detailed evaluation plots</strong></summary>
 
 ![Training and evaluation curves from the completed Colab run](results/measured_results.png)
+
+[Baseline history](results/details/baseline_history.csv) · [Fog training history](results/details/fog_history.csv) · [Per-image predictions](results/details/controlled)
+
+</details>
 
 ## Reproduce or audit
 
